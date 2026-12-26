@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hamster · Programming Lab</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#1e405b"/>
+        <path d="M8 16 15 9l8 3 8-2 2 9-4 9-12 3-9-8z" fill="#69b7ef"/>
+        <path d="m12 16 5-4 3 5-5 3zm13-1 5-2-1 5z" fill="#f3b84d"/>
+        <circle cx="25" cy="21" r="2" fill="#142331"/>
+      </svg>
+      <span>Hamster</span>
+    </div>
+    <span class="top-divider"></span><span class="top-label">Programming Lab</span>
+    <div class="connection"><i id="connectionDot"></i><span id="connectionText">Connecting</span></div>
+  </header>
+  <main>
+    <div class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> LEARNING WORKSPACE</div>
+      <h1>Hamster lab</h1>
+      <p>Explore a level, write a C# program, and watch your hamster move.</p>
+    </div>
+    <div class="workspace">
+      <section class="panel level-panel" aria-labelledby="levelTitle">
+        <div class="panel-heading">
+          <div class="heading-group"><span class="section-icon grid-icon" aria-hidden="true">▦</span><h2 id="levelTitle">Level viewer</h2></div>
+          <button class="subtle" id="reset" title="Reset level">↺ <span>Reset</span></button>
+        </div>
+        <div class="level-picker">
+          <label for="levelSelect">LEVEL</label>
+          <select id="levelSelect" aria-label="Select level"></select>
+        </div>
+        <p id="levelDescription" class="description"></p>
+        <div class="board-wrap"><svg id="board" role="img" aria-label="Level map"></svg></div>
+        <div class="legend">
+          <span><i class="legend-hamster"></i> Hamster</span>
+          <span><i class="legend-grain"></i> Grains</span>
+          <span><i class="legend-door"></i> Door</span>
+        </div>
+        <div class="stats">
+          <div><small>ROOM</small><strong id="roomStat">—</strong></div>
+          <div><small>FACING</small><strong id="directionStat">—</strong></div>
+          <div><small>MOUTH</small><strong id="mouthStat">—</strong></div>
+          <div><small>ENERGY</small><strong id="energyStat">—</strong><span class="meter"><i id="energyFill"></i></span></div>
+        </div>
+        <div class="manual">
+          <div class="manual-title">Manual controls</div>
+          <div class="action-row">
+            <button data-action="step">Step forward</button><button data-action="left">Turn left</button>
+            <button data-action="take">Take</button><button data-action="deposit">Deposit</button><button data-action="eat">Eat</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel code-panel" aria-labelledby="codeTitle">
+        <div class="panel-heading">
+          <div class="heading-group"><span class="section-icon code-icon" aria-hidden="true">‹›</span><h2 id="codeTitle">Program editor</h2></div>
+          <span class="language">C#</span>
+        </div>
+        <div class="editor-tab"><span class="file-mark">C#</span> Program.cs <span class="tab-dot"></span></div>
+        <div class="editor">
+          <div id="lineNumbers" class="line-numbers" aria-hidden="true"></div>
+          <div class="code-area">
+            <pre id="highlight" aria-hidden="true"></pre>
+            <textarea id="source" aria-label="C# program source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+          </div>
+        </div>
+        <div class="run-bar">
+          <button class="primary" id="run">▶ <span>Run program</span></button>
+          <button id="stop" disabled>■ <span>Stop</span></button>
+          <button class="subtle restore" id="restore">Restore example</button>
+        </div>
+        <div class="output">
+          <div class="output-heading"><span>Execution status</span><span class="badge" id="statusBadge">Ready</span></div>
+          <pre id="outputText" aria-live="polite">Ready to run.</pre>
+        </div>
+        <details class="reference">
+          <summary>Hamster API reference</summary>
+          <p>Use <code>HamsterWorld.Current</code> from <code>Hamster.Learning</code>.</p>
+          <div><code>StepForward()</code> Move through the door ahead.</div>
+          <div><code>TurnLeft()</code> Turn 90° left.</div>
+          <div><code>TakeGrains()</code> Collect up to mouth capacity.</div>
+          <div><code>DepositGrains()</code> Drop all carried grains.</div>
+          <div><code>EatGrains()</code> Restore 5 energy per grain needed.</div>
+          <div><code>IsWall()</code> Check the direction ahead.</div>
+          <div><code>IsRoomEmpty()</code> Check for grains in the room.</div>
+          <div><code>IsMouthFull()</code> Check the 100-grain capacity.</div>
+          <div><code>IsMouthEmpty()</code> Check for carried grains.</div>
+        </details>
+      </section>
+    </div>
+    <footer>HAMSTER LAB <span>·</span> C# learning environment</footer>
+  </main>
+</body>
+</html>

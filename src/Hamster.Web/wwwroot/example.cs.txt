@@ -1,0 +1,19 @@
+using Hamster.Learning;
+
+class Program
+{
+    static void Main()
+    {
+        IHamster hamster = HamsterWorld.Current;
+
+        // Collect grains along the first row.
+        for (int i = 0; i < 4; i++)
+        {
+            if (!hamster.IsRoomEmpty())
+                hamster.TakeGrains();
+
+            if (!hamster.IsWall())
+                hamster.StepForward();
+        }
+    }
+}

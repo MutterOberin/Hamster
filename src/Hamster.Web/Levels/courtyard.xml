@@ -1,0 +1,87 @@
+<level>
+  <header name="Open Courtyard" size="16" startRoom="1" startDirection="East">
+    <description>A fully connected 4 × 4 grid for practicing movement and collecting grains.</description>
+  </header>
+  <rooms>
+    <room id="1" x="0" y="0" grains="6">
+      <door direction="East" to="2" />
+      <door direction="South" to="5" />
+    </room>
+    <room id="2" x="1" y="0" grains="0">
+      <door direction="East" to="3" />
+      <door direction="South" to="6" />
+      <door direction="West" to="1" />
+    </room>
+    <room id="3" x="2" y="0" grains="0">
+      <door direction="East" to="4" />
+      <door direction="South" to="7" />
+      <door direction="West" to="2" />
+    </room>
+    <room id="4" x="3" y="0" grains="3">
+      <door direction="South" to="8" />
+      <door direction="West" to="3" />
+    </room>
+    <room id="5" x="0" y="1" grains="0">
+      <door direction="North" to="1" />
+      <door direction="East" to="6" />
+      <door direction="South" to="9" />
+    </room>
+    <room id="6" x="1" y="1" grains="0">
+      <door direction="North" to="2" />
+      <door direction="East" to="7" />
+      <door direction="South" to="10" />
+      <door direction="West" to="5" />
+    </room>
+    <room id="7" x="2" y="1" grains="12">
+      <door direction="North" to="3" />
+      <door direction="East" to="8" />
+      <door direction="South" to="11" />
+      <door direction="West" to="6" />
+    </room>
+    <room id="8" x="3" y="1" grains="0">
+      <door direction="North" to="4" />
+      <door direction="South" to="12" />
+      <door direction="West" to="7" />
+    </room>
+    <room id="9" x="0" y="2" grains="0">
+      <door direction="North" to="5" />
+      <door direction="East" to="10" />
+      <door direction="South" to="13" />
+    </room>
+    <room id="10" x="1" y="2" grains="9">
+      <door direction="North" to="6" />
+      <door direction="East" to="11" />
+      <door direction="South" to="14" />
+      <door direction="West" to="9" />
+    </room>
+    <room id="11" x="2" y="2" grains="0">
+      <door direction="North" to="7" />
+      <door direction="East" to="12" />
+      <door direction="South" to="15" />
+      <door direction="West" to="10" />
+    </room>
+    <room id="12" x="3" y="2" grains="0">
+      <door direction="North" to="8" />
+      <door direction="South" to="16" />
+      <door direction="West" to="11" />
+    </room>
+    <room id="13" x="0" y="3" grains="6">
+      <door direction="North" to="9" />
+      <door direction="East" to="14" />
+    </room>
+    <room id="14" x="1" y="3" grains="0">
+      <door direction="North" to="10" />
+      <door direction="East" to="15" />
+      <door direction="West" to="13" />
+    </room>
+    <room id="15" x="2" y="3" grains="0">
+      <door direction="North" to="11" />
+      <door direction="East" to="16" />
+      <door direction="West" to="14" />
+    </room>
+    <room id="16" x="3" y="3" grains="3">
+      <door direction="North" to="12" />
+      <door direction="West" to="15" />
+    </room>
+  </rooms>
+</level>
