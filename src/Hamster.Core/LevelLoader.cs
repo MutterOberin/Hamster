@@ -1,7 +1,7 @@
 using System.Xml;
 using System.Xml.Linq;
 
-namespace Hamster.Learning;
+namespace Hamster;
 
 public static class LevelLoader
 {

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
-using Hamster.Learning;
+using Hamster;
 
 namespace Hamster.Web;
 

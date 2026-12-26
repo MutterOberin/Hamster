@@ -1,16 +1,53 @@
-namespace Hamster.Learning;
+namespace Hamster;
 
-/// <summary>Commands and observations available to a learner's program.</summary>
+/// <summary>
+/// Main Hamster Interface
+/// </summary>
 public interface IHamster
 {
+    /// <summary>
+    /// Performs a step in forward direction
+    /// </summary>
     void StepForward();
+
+    /// <summary>
+    /// Turns Left by 90 degrees
+    /// </summary>
     void TurnLeft();
+
+    /// <summary>
+    /// Takes the grains from the current room and puts them into the hamster's mouth.
+    /// </summary>
     void TakeGrains();
+
+    /// <summary>
+    /// Deposits the grains from the hamster's mouth into the current room.
+    /// </summary>
     void DepositGrains();
+
+    /// <summary>
+    /// Eats a grain from the hamster's mouth to restore its energy
+    /// </summary>
     void EatGrains();
+
+    /// <summary>
+    /// Returns true if there is a wall directly in front of the hamster
+    /// </summary>
     bool IsWall();
+
+    /// <summary>
+    /// Returns true if there are exactly 0 grains in the current room
+    /// </summary>
     bool IsRoomEmpty();
+
+    /// <summary>
+    /// Returns true if there are 100 grains in the hamsters mouth
+    /// </summary>
     bool IsMouthFull();
+
+    /// <summary>
+    /// Returns true if there are 0 grains in the hamsters mouth
+    /// </summary>
     bool IsMouthEmpty();
 }
 

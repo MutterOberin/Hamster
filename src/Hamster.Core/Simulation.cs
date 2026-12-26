@@ -1,4 +1,4 @@
-namespace Hamster.Learning;
+namespace Hamster;
 
 public sealed class Simulation : IHamster
 {

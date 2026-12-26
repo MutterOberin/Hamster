@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Hamster.Learning;
+using Hamster;
 using Hamster.Web;
 
 if (args.Contains("--worker"))
