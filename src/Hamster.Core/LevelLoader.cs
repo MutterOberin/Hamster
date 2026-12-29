@@ -15,10 +15,17 @@ public static class LevelLoader
         int Number(XElement e, string key) => int.Parse(Required(e, key), System.Globalization.CultureInfo.InvariantCulture);
         Direction Dir(string s) => Enum.TryParse<Direction>(s, true, out var d) && Enum.IsDefined(typeof(Direction), d)
             ? d : throw new FormatException($"Invalid direction {s}.");
+        string Color(XElement e)
+        {
+            string color = (string?)e.Attribute("color") ?? "#B8D5EA";
+            if (color.Length != 7 || color[0] != '#' || !color.Skip(1).All(Uri.IsHexDigit))
+                throw new FormatException($"Invalid room color {color}. Use #RRGGBB.");
+            return color.ToUpperInvariant();
+        }
         var rooms = (root.Element("rooms") ?? throw new FormatException("Missing rooms."))
             .Elements("room").Select(e => new Room(Number(e, "id"), Number(e, "x"), Number(e, "y"),
                 e.Attribute("grains") is null ? 0 : Number(e, "grains"),
-                e.Elements("door").ToDictionary(d => Dir(Required(d, "direction")), d => Number(d, "to")))).ToList();
+                e.Elements("door").ToDictionary(d => Dir(Required(d, "direction")), d => Number(d, "to")), Color(e))).ToList();
         if (rooms.Count != Number(header, "size") || rooms.Count == 0) throw new FormatException("Header size must match the room count.");
         var byId = rooms.ToDictionary(r => r.Id);
         if (rooms.Select(r => (r.X, r.Y)).Distinct().Count() != rooms.Count) throw new FormatException("Room coordinates must be unique.");

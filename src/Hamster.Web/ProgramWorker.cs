@@ -1,6 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
-using Hamster.Learning;
+using Hamster;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -36,9 +36,9 @@ public static class ProgramWorker
                     result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.ToString()))));
                 return;
             }
-            var simulation = new Simulation(request.Level, snapshot =>
+            var simulation = new Simulation(request.Level, frame =>
             {
-                Send(new WorkerMessage("snapshot", snapshot));
+                Send(new WorkerMessage("frame", Frame: frame));
                 Thread.Sleep(220);
             }, request.Initial);
             HamsterWorld.Attach(simulation);

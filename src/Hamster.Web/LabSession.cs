@@ -14,6 +14,11 @@ public sealed class LabSession
     private int generation;
     private string status = "Ready";
     private string? error;
+    private long version = 1, fullVersion = 1;
+    private readonly string sessionId = Guid.NewGuid().ToString("N");
+    private readonly Dictionary<int, int> roomIndexes = new();
+    private readonly Dictionary<int, long> changedAt = new();
+    private readonly Dictionary<int, long> visitedAt = new();
 
     public LabSession(IWebHostEnvironment environment)
     {
@@ -22,9 +27,47 @@ public sealed class LabSession
         if (Levels.Count == 0) throw new InvalidOperationException("No levels found.");
         levelId = Levels.Keys.First();
         snapshot = new Simulation(Levels[levelId]).GetSnapshot();
+        IndexRooms();
+        visitedAt[snapshot.RoomId] = version;
     }
-    private SessionState Current() => new(levelId, Levels[levelId], snapshot, process is not null, status, error);
+    private void IndexRooms()
+    {
+        roomIndexes.Clear();
+        for (int i = 0; i < snapshot.Rooms.Count; i++) roomIndexes[snapshot.Rooms[i].Id] = i;
+    }
+    private Snapshot CurrentSnapshot() => snapshot with { Visited = visitedAt.Keys.ToList() };
+    private SessionState Current() => new(levelId, Levels[levelId], CurrentSnapshot(), process is not null, status, error);
     public SessionState State() { lock (gate) return Current(); }
+    public ViewState View(long? since)
+    {
+        lock (gate)
+        {
+            bool full = !since.HasValue || since < fullVersion || since > version;
+            var level = full ? Levels[levelId] with { Rooms = snapshot.Rooms } : null;
+            var changes = full ? new List<GrainChange>() : changedAt
+                .Where(pair => pair.Value > since!.Value)
+                .Select(pair => new GrainChange(pair.Key, snapshot.Rooms[roomIndexes[pair.Key]].Grains)).ToList();
+            var visited = full ? visitedAt.Keys.ToList() : visitedAt
+                .Where(pair => pair.Value > since!.Value).Select(pair => pair.Key).ToList();
+            return new ViewState(sessionId, version, levelId, level,
+                new Frame(snapshot.RoomId, snapshot.Direction, snapshot.Mouth, snapshot.Energy, snapshot.Action),
+                changes, visited, process is not null, status, error);
+        }
+    }
+    private void ApplyFrame(Frame frame)
+    {
+        version++;
+        if (frame.VisitedRoomId is int visited) visitedAt.TryAdd(visited, version);
+        var rooms = snapshot.Rooms;
+        if (frame.Change is { } change)
+        {
+            int index = roomIndexes[change.RoomId];
+            rooms = new List<Room>(rooms);
+            rooms[index] = rooms[index] with { Grains = change.Grains };
+            changedAt[change.RoomId] = version;
+        }
+        snapshot = new Snapshot(frame.RoomId, frame.Direction, frame.Mouth, frame.Energy, rooms, frame.Action);
+    }
     public SessionState Load(string id)
     {
         lock (gate)
@@ -38,6 +81,11 @@ public sealed class LabSession
     private SessionState ResetLocked()
     {
         snapshot = new Simulation(Levels[levelId]).GetSnapshot();
+        IndexRooms();
+        changedAt.Clear();
+        fullVersion = ++version;
+        visitedAt.Clear();
+        visitedAt[snapshot.RoomId] = version;
         status = "Ready"; error = null;
         return Current();
     }
@@ -47,7 +95,8 @@ public sealed class LabSession
         lock (gate)
         {
             if (process is not null) throw new InvalidOperationException("Stop the program before using manual controls.");
-            var simulation = new Simulation(Levels[levelId], initial: snapshot);
+            Frame? frame = null;
+            var simulation = new Simulation(Levels[levelId], f => frame = f, CurrentSnapshot());
             switch (action)
             {
                 case "step": simulation.StepForward(); break;
@@ -57,11 +106,7 @@ public sealed class LabSession
                 case "eat": simulation.EatGrains(); break;
                 default: throw new InvalidOperationException("Unknown action.");
             }
-            snapshot = simulation.GetSnapshot(action switch
-            {
-                "step" => simulation.GetSnapshot().RoomId != snapshot.RoomId ? "Step forward" : snapshot.Energy == 0 ? "No energy" : "Wall ahead",
-                "left" => "Turn left", "take" => "Take grains", "deposit" => "Deposit grains", _ => "Eat grains"
-            });
+            ApplyFrame(frame!);
             status = "Ready"; error = null;
             return Current();
         }
@@ -83,7 +128,8 @@ public sealed class LabSession
             process = child;
             int run = ++generation;
             status = "Running"; error = null;
-            var request = new WorkerRequest(Levels[levelId], snapshot, source);
+            version++;
+            var request = new WorkerRequest(Levels[levelId], CurrentSnapshot(), source);
             _ = ReadWorker(child, run, request);
             return Current();
         }
@@ -106,9 +152,9 @@ public sealed class LabSession
                 lock (gate)
                 {
                     if (run != generation) return;
-                    if (message.Kind == "snapshot" && message.Snapshot is not null) snapshot = message.Snapshot;
-                    if (message.Kind == "done") { status = "Finished"; terminal = true; }
-                    if (message.Kind == "error") { status = "Error"; error = message.Error; terminal = true; }
+                    if (message.Kind == "frame" && message.Frame is not null) ApplyFrame(message.Frame);
+                    if (message.Kind == "done") { status = "Finished"; terminal = true; version++; }
+                    if (message.Kind == "error") { status = "Error"; error = message.Error; terminal = true; version++; }
                 }
             }
             await child.WaitForExitAsync();
@@ -117,17 +163,17 @@ public sealed class LabSession
             {
                 if (run == generation && !terminal)
                 {
-                    status = "Error"; error = string.IsNullOrWhiteSpace(diagnostic) ? "Program runner exited unexpectedly." : diagnostic;
+                    status = "Error"; error = string.IsNullOrWhiteSpace(diagnostic) ? "Program runner exited unexpectedly." : diagnostic; version++;
                 }
             }
         }
         catch (Exception ex)
         {
-            lock (gate) if (run == generation) { status = "Error"; error = ex.Message; }
+            lock (gate) if (run == generation) { status = "Error"; error = ex.Message; version++; }
         }
         finally
         {
-            lock (gate) { if (run == generation) process = null; }
+            lock (gate) { if (run == generation) { process = null; version++; } }
             child.Dispose();
         }
     }
@@ -139,6 +185,7 @@ public sealed class LabSession
         try { if (!child.HasExited) child.Kill(entireProcessTree: true); }
         catch (InvalidOperationException) { }
         status = "Stopped"; error = null;
+        version++;
     }
     public SessionState Stop() { lock (gate) { StopLocked(); return Current(); } }
 }

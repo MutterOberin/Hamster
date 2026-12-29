@@ -1,4 +1,4 @@
-using Hamster.Learning;
+using Hamster;
 
 static void Check(bool condition, string message)
 {
@@ -7,6 +7,7 @@ static void Check(bool condition, string message)
 
 var level = LevelLoader.Load(Path.Combine(AppContext.BaseDirectory, "courtyard.xml"));
 Check(level.Rooms.Count == 16, "Expected 16 rooms.");
+Check(level.Rooms.Select(r => r.Color).Distinct().Count() == 16, "Example rooms have individual colors.");
 foreach (var room in level.Rooms)
 {
     int expected = (room.X > 0 ? 1 : 0) + (room.X < 3 ? 1 : 0) +
@@ -50,3 +51,37 @@ try
 }
 finally { File.Delete(invalidPath); }
 Console.WriteLine("All Hamster core checks passed.");
+
+// Movement notifications stay small even for a large level.
+var largeRooms = new List<Room>();
+for (int y = 0; y < 80; y++)
+for (int x = 0; x < 200; x++)
+{
+    int id = y * 200 + x + 1;
+    var doors = new Dictionary<Direction, int>();
+    if (y > 0) doors[Direction.North] = id - 200;
+    if (x < 199) doors[Direction.East] = id + 1;
+    if (y < 79) doors[Direction.South] = id + 200;
+    if (x > 0) doors[Direction.West] = id - 1;
+    largeRooms.Add(new Room(id, x, y, id == 1 ? 12 : 0, doors));
+}
+var frames = new List<Frame>();
+var large = new Simulation(new Level("Large", "", 1, Direction.East, largeRooms), frames.Add);
+large.TakeGrains();
+large.StepForward();
+Check(frames.Count == 2 && frames[0].Change == new GrainChange(1, 0), "Grain change frame.");
+Check(frames[1].RoomId == 2 && frames[1].Change is null, "Movement frame.");
+Check(frames[1].VisitedRoomId == 2, "First visit is reported.");
+large.TurnLeft(); large.TurnLeft(); large.StepForward();
+Check(frames[^1].VisitedRoomId is null && large.GetSnapshot().Visited!.Count == 2, "Revisits are retained.");
+Console.WriteLine("16,000-room simulation checks passed.");
+
+var stress = LevelLoader.Load(Path.Combine(AppContext.BaseDirectory, "stress-128.xml"));
+Check(stress.Rooms.Count == 128 * 128, "Stress level size.");
+foreach (var room in stress.Rooms)
+{
+    int expected = (room.X > 0 ? 1 : 0) + (room.X < 127 ? 1 : 0) +
+                   (room.Y > 0 ? 1 : 0) + (room.Y < 127 ? 1 : 0);
+    Check(room.Doors.Count == expected, $"Stress room {room.Id} is missing a neighbor.");
+}
+Console.WriteLine("128 × 128 stress level checks passed.");

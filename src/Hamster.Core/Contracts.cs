@@ -60,6 +60,8 @@ public static class HamsterWorld
 }
 
 public enum Direction { North, East, South, West }
-public sealed record Room(int Id, int X, int Y, int Grains, Dictionary<Direction, int> Doors);
+public sealed record Room(int Id, int X, int Y, int Grains, Dictionary<Direction, int> Doors, string Color = "#B8D5EA");
 public sealed record Level(string Name, string Description, int StartRoom, Direction StartDirection, List<Room> Rooms);
-public sealed record Snapshot(int RoomId, Direction Direction, int Mouth, int Energy, List<Room> Rooms, string Action);
+public sealed record Snapshot(int RoomId, Direction Direction, int Mouth, int Energy, List<Room> Rooms, string Action, List<int>? Visited = null);
+public sealed record GrainChange(int RoomId, int Grains);
+public sealed record Frame(int RoomId, Direction Direction, int Mouth, int Energy, string Action, GrainChange? Change = null, int? VisitedRoomId = null);
