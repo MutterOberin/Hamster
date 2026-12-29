@@ -11,6 +11,7 @@ public sealed class LabSession
     public IReadOnlyDictionary<string, Level> Levels { get; }
     private string levelId;
     private Snapshot snapshot;
+    private int? rotation;
     private Process? process;
     private int generation;
     private string status = "Ready";
@@ -48,29 +49,30 @@ public sealed class LabSession
         {
             bool full = !since.HasValue || since < fullVersion || since > version;
             var level = full ? Levels[levelId] with { Rooms = snapshot.Rooms } : null;
-            var changes = full ? new List<GrainChange>() : changedAt
+            var changes = full ? new List<BatteryChange>() : changedAt
                 .Where(pair => pair.Value > since!.Value)
-                .Select(pair => new GrainChange(pair.Key, snapshot.Rooms[roomIndexes[pair.Key]].Grains)).ToList();
+                .Select(pair => new BatteryChange(pair.Key, snapshot.Rooms[roomIndexes[pair.Key]].Batteries)).ToList();
             var visited = full ? visitedAt.Keys.ToList() : visitedAt
                 .Where(pair => pair.Value > since!.Value).Select(pair => pair.Key).ToList();
             return new ViewState(sessionId, version, levelId, level,
-                new Frame(snapshot.RoomId, snapshot.Direction, snapshot.Mouth, snapshot.Energy, snapshot.Action),
+                new Frame(snapshot.RoomId, snapshot.Direction, snapshot.CarriedBatteries, snapshot.Energy, snapshot.Action, Rotation: rotation),
                 changes, visited, process is not null, status, error, consoleOutput.ToString(), consoleTruncated);
         }
     }
     private void ApplyFrame(Frame frame)
     {
         version++;
+        rotation = frame.Rotation;
         if (frame.VisitedRoomId is int visited) visitedAt.TryAdd(visited, version);
         var rooms = snapshot.Rooms;
         if (frame.Change is { } change)
         {
             int index = roomIndexes[change.RoomId];
             rooms = new List<Room>(rooms);
-            rooms[index] = rooms[index] with { Grains = change.Grains };
+            rooms[index] = rooms[index] with { Batteries = change.Batteries };
             changedAt[change.RoomId] = version;
         }
-        snapshot = new Snapshot(frame.RoomId, frame.Direction, frame.Mouth, frame.Energy, rooms, frame.Action);
+        snapshot = new Snapshot(frame.RoomId, frame.Direction, frame.CarriedBatteries, frame.Energy, rooms, frame.Action);
     }
     public SessionState Load(string id)
     {
@@ -85,6 +87,7 @@ public sealed class LabSession
     private SessionState ResetLocked()
     {
         snapshot = new Simulation(Levels[levelId]).GetSnapshot();
+        rotation = null;
         IndexRooms();
         changedAt.Clear();
         fullVersion = ++version;
@@ -123,9 +126,9 @@ public sealed class LabSession
             {
                 case "step": simulation.StepForward(); break;
                 case "left": simulation.TurnLeft(); break;
-                case "take": simulation.TakeGrains(); break;
-                case "deposit": simulation.DepositGrains(); break;
-                case "eat": simulation.EatGrains(); break;
+                case "take": simulation.TakeBatteries(); break;
+                case "deposit": simulation.DepositBatteries(); break;
+                case "use": simulation.UseBatteries(); break;
                 default: throw new InvalidOperationException("Unknown action.");
             }
             ApplyFrame(frame!);
@@ -197,7 +200,7 @@ public sealed class LabSession
         }
         finally
         {
-            lock (gate) { if (run == generation) { process = null; version++; } }
+            lock (gate) { if (run == generation) { process = null; rotation = null; version++; } }
             child.Dispose();
         }
     }
@@ -206,6 +209,7 @@ public sealed class LabSession
         if (process is null) return;
         var child = process;
         process = null; generation++;
+        rotation = null;
         try { if (!child.HasExited) child.Kill(entireProcessTree: true); }
         catch (InvalidOperationException) { }
         status = "Stopped"; error = null;

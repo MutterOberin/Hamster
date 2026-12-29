@@ -6,11 +6,11 @@ class Program
     {
         IHamster hamster = HamsterWorld.Current;
 
-        // Collect grains along the first row.
+        // Collect batteries along the first row.
         for (int i = 0; i < 4; i++)
         {
             if (!hamster.IsRoomEmpty())
-                hamster.TakeGrains();
+                hamster.TakeBatteries();
 
             if (!hamster.IsWall())
                 hamster.StepForward();

@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Hamster.Core/Hamster.Core.csproj" />
     <None Include="../../src/Hamster.Web/Levels/courtyard.xml" Link="courtyard.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Hamster.Web/Levels/maze-6x6.xml" Link="maze-6x6.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Hamster.Web/Levels/stress-128.xml" Link="stress-128.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

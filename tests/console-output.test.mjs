@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const webRoot = fileURLToPath(new URL('../src/Hamster.Web/', import.meta.url));
+const webRoot = process.env.HAMSTER_WEB_ROOT || fileURLToPath(new URL('../src/Hamster.Web/', import.meta.url));
 const defaultDll = fileURLToPath(new URL('../src/Hamster.Web/bin/Debug/net11.0/Hamster.Web.dll', import.meta.url));
 const dll = process.env.HAMSTER_WEB_DLL || defaultDll;
 
@@ -53,6 +53,28 @@ test('program console streams to the viewer and clears for each run', {
     }));
   }
   const initial = await api('view?since=0');
+  for (const doors of ['N', 'E', 'S', 'W', 'NE', 'NS', 'NW', 'ES', 'EW', 'SW', 'NES', 'NEW', 'NSW', 'ESW', 'NESW']) {
+    const tile = await fetch(base + '/maze-tiles/FloorTile_1254_' + doors + '.png');
+    assert.equal(tile.status, 200, 'Maze tile ' + doors);
+    assert.match(tile.headers.get('content-type'), /image\/png/);
+    const bytes = new DataView(await tile.arrayBuffer());
+    assert.equal(bytes.getUint32(16), 1254);
+    assert.equal(bytes.getUint32(20), 1254);
+  }
+  for (const size of [64, 128, 256]) {
+    const response = await fetch(base + '/level-images/Battery_' + size + '.png');
+    assert.equal(response.status, 200);
+    const bytes = new DataView(await response.arrayBuffer());
+    assert.equal(bytes.getUint32(16), size);
+    assert.equal(bytes.getUint32(20), size * 2);
+  }
+  for (let angle = 0; angle < 360; angle += 45) {
+    const response = await fetch(base + '/rover-images/Rover_' + angle + '%20.png');
+    assert.equal(response.status, 200, 'Rover sprite ' + angle);
+    assert.match(response.headers.get('content-type'), /image\/png/);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    assert.deepEqual([...bytes.slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  }
   const room = initial.level.rooms.find(r => r.id === initial.frame.roomId);
   const next = initial.level.rooms.find(r => r.id === room.doors.East);
   assert.ok(next, 'The starting level should have an east door.');
@@ -94,4 +116,45 @@ class Program {
   assert.equal(failed.status, 'Error');
   assert.equal(failed.error, 'failure');
   assert.match(failed.consoleOutput, /before error/);
+
+  const ready = await api('reset?since=' + failed.version, {});
+  await api('run?since=' + ready.version, {
+    source: 'using Hamster; class Program { static void Main() { HamsterWorld.Current.TurnLeft(); } }'
+  });
+  const intermediate = await waitFor(view => view.frame.rotation === 45);
+  assert.equal(intermediate.frame.direction, 'North');
+  const turned = await waitFor(view => !view.running);
+  assert.equal(turned.frame.direction, 'North');
+  assert.equal(turned.frame.rotation, null);
+
+  const batteryReset = await api('reset?since=' + turned.version, {});
+  const taken = await api('action?since=' + batteryReset.version, { action: 'take' });
+  assert.equal(taken.frame.carriedBatteries, room.batteries);
+  assert.equal(taken.changes[0].batteries, 0);
+  const stepped = await api('action?since=' + taken.version, { action: 'step' });
+  const used = await api('action?since=' + stepped.version, { action: 'use' });
+  assert.equal(used.frame.carriedBatteries, room.batteries - 1);
+  assert.equal(used.frame.energy, 100);
+  const deposited = await api('action?since=' + used.version, { action: 'deposit' });
+  assert.equal(deposited.frame.carriedBatteries, 0);
+  assert.equal(deposited.changes[0].batteries, room.batteries - 1);
+
+  let exitView = await api('reset?since=' + deposited.version, {});
+  for (const action of ['step', 'step', 'step', 'left', 'left', 'left', 'step', 'step', 'step']) {
+    exitView = await api('action?since=' + exitView.version, { action });
+  }
+  assert.equal(exitView.frame.roomId, 16);
+  await api('run?since=' + exitView.version, {
+    source: 'using Hamster; class Program { static void Main() { System.Console.WriteLine(HamsterWorld.Current.IsRoomExit()); } }'
+  });
+  const atExit = await waitFor(view => !view.running);
+  assert.equal(atExit.status, 'Finished', atExit.error);
+  assert.equal(atExit.consoleOutput.trim(), 'True');
+
+  const levels = await api('levels');
+  assert.ok(levels.some(level => level.id === 'maze-6x6' && level.size === 36));
+  const maze = await api('level?since=' + atExit.version, { id: 'maze-6x6' });
+  assert.equal(maze.levelId, 'maze-6x6');
+  assert.equal(maze.level.rooms.length, 36);
+  assert.equal(maze.frame.roomId, 1);
 });

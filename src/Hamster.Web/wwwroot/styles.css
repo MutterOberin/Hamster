@@ -89,7 +89,8 @@ h3 { margin: 20px 0 9px; font-size: 13px; font-weight: 650; color: var(--muted);
 .home-links, .run-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .home-links { margin-top: 24px; }
 .hero-art { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
-.hero-art svg { width: 100%; display: block; }
+.hero-art { background-image: linear-gradient(#303946 1px, transparent 1px), linear-gradient(90deg, #303946 1px, transparent 1px); background-size: 32px 32px; }
+.hero-art img { width: 100%; height: clamp(180px, 26vw, 340px); object-fit: contain; display: block; }
 .home-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 20px; }
 .home-card { padding: 22px; color: var(--text); text-decoration: none; }
 .home-card:hover { border-color: var(--blue); }
@@ -108,7 +109,8 @@ h3 { margin: 20px 0 9px; font-size: 13px; font-weight: 650; color: var(--muted);
 .map-tools button[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
 .map-tools span { min-width: 40px; text-align: center; color: var(--muted); font-size: 11px; }
 .map-caption { display: flex; justify-content: space-between; gap: 10px; padding: 11px 20px 15px; font-size: 12px; }
-.grain-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
+.battery-icon { display: inline-block; width: 12px; height: 24px; object-fit: contain; vertical-align: middle; }
+.door-bar { display: inline-block; width: 17px; height: 4px; border-radius: 1px; background: var(--blue); vertical-align: middle; }
 .control-body { padding: 0; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; }
 .stats > div { padding: 10px 12px; }
@@ -183,7 +185,7 @@ footer { color: var(--muted); font-size: 10px; letter-spacing: .8px; margin-top:
 }
 @container (max-width: 640px) {
   .home-hero, .home-cards { grid-template-columns: 1fr; }
-  .hero-art svg { max-height: 270px; }
+  .hero-art img { max-height: 270px; }
 }
 @media (max-width: 600px) {
   .brand { font-size: 19px; }.brand svg { width: 30px; height: 30px; }

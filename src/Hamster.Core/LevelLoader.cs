@@ -26,11 +26,18 @@ public static class LevelLoader
         {
             int id = Number(e, "id");
             string? name = (string?)e.Attribute("name");
+            bool isExit = false;
+            if (e.Attribute("exit") is { } exit)
+            {
+                try { isExit = XmlConvert.ToBoolean(exit.Value); }
+                catch (FormatException) { throw new FormatException($"Invalid exit flag for room {id}. Use true or false."); }
+            }
             return new Room(id, Number(e, "x"), Number(e, "y"),
-                e.Attribute("grains") is null ? 0 : Number(e, "grains"),
+                e.Attribute("batteries") is null ? 0 : Number(e, "batteries"),
                 e.Elements("door").ToDictionary(d => Dir(Required(d, "direction")), d => Number(d, "to")), Color(e))
             {
-                Name = string.IsNullOrWhiteSpace(name) ? $"Room {id}" : name.Trim()
+                Name = string.IsNullOrWhiteSpace(name) ? $"Room {id}" : name.Trim(),
+                IsExit = isExit
             };
         }
         var rooms = (root.Element("rooms") ?? throw new FormatException("Missing rooms."))
@@ -40,7 +47,7 @@ public static class LevelLoader
         if (rooms.Select(r => (r.X, r.Y)).Distinct().Count() != rooms.Count) throw new FormatException("Room coordinates must be unique.");
         foreach (var room in rooms)
         {
-            if (room.Grains < 0 || room.Doors.Count is < 1 or > 4) throw new FormatException($"Invalid room {room.Id}.");
+            if (room.Batteries < 0 || room.Doors.Count is < 1 or > 4) throw new FormatException($"Invalid room {room.Id}.");
             foreach (var (direction, targetId) in room.Doors)
             {
                 if (!byId.TryGetValue(targetId, out var target)) throw new FormatException($"Unknown room {targetId}.");

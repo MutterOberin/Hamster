@@ -7,18 +7,24 @@ class Program
     {
         IHamster hamster = HamsterWorld.Current;
 
-        // Collect grains along the first row.
-        for (int i = 0; i < 4; i++)
+        while(true)
         {
             // Get the current room name for testing
-            // Output not yet supported in the Hamster Simulator, but will be in the future.
-            Console.WriteLine("Room" + hamster.GetRoomName());        
+            Console.WriteLine("Room" + hamster.GetRoomName());
 
-            if (!hamster.IsRoomEmpty())
-                hamster.TakeGrains();
+            if (hamster.IsRoomExit())
+            {
+                Console.WriteLine("Exit Found");      
 
-            if (!hamster.IsWall())
-                hamster.StepForward();
+                break;
+            }
+
+            while (hamster.IsWall())
+            {
+                hamster.TurnLeft();
+            }
+
+            hamster.StepForward();
         }
     }
 }

@@ -11,8 +11,8 @@
     <div class="sidebar-kicker">SIMULATION</div>
     <h2 id="controlTitle">Control center</h2>
     <div class="control-body">
-      <div class="stats"><div><small>ROOM</small><strong id="roomStat">—</strong></div><div><small>FACING</small><strong id="directionStat">—</strong></div><div><small>ROOM GRAINS</small><strong id="grainStat">—</strong></div><div><small>MOUTH</small><strong id="mouthStat">—</strong></div><div class="energy-stat"><small>ENERGY</small><strong id="energyStat">—</strong><span class="meter"><i id="energyFill"></i></span></div></div>
-      <h3>Manual controls</h3><div class="action-grid"><button data-action="step">Step forward</button><button data-action="left">Turn left</button><button data-action="take">Take grains</button><button data-action="deposit">Deposit grains</button><button data-action="eat">Eat grains</button></div>
+      <div class="stats"><div><small>ROOM</small><strong id="roomStat">—</strong></div><div><small>FACING</small><strong id="directionStat">—</strong></div><div><small>ROOM BATTERIES</small><strong id="batteryStat">—</strong></div><div><small>CARRIED BATTERIES</small><strong id="carriedBatteriesStat">—</strong></div><div class="energy-stat"><small>ENERGY</small><strong id="energyStat">—</strong><span class="meter"><i id="energyFill"></i></span></div></div>
+      <h3>Manual controls</h3><div class="action-grid"><button data-action="step">Step forward</button><button data-action="left">Turn left</button><button data-action="take">Take batteries</button><button data-action="deposit">Deposit batteries</button><button data-action="use">Use batteries</button></div>
       <h3>Program</h3><div class="run-bar"><button class="primary" id="run">▶ Run program</button><button id="stop" disabled>■ Stop</button></div>
       <a class="text-link" href="/editor.html">Open program editor →</a>
       <div class="output"><div class="output-heading">Execution status <span id="statusBadge" class="badge">Ready</span></div><pre id="outputText" aria-live="polite">Ready.</pre></div>
@@ -28,7 +28,7 @@
       <div class="canvas-wrap"><canvas id="board" tabindex="0" aria-label="Level map. Drag to pan, scroll to zoom. Use arrow keys to pan and plus or minus to zoom."></canvas>
         <div class="map-tools"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomValue">100%</span><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="focus">Locate</button><button id="follow" aria-pressed="false">Follow</button></div>
       </div>
-      <div class="map-caption"><span>Drag to pan · Scroll or pinch to zoom · Visited rooms have adjusted brightness</span><span><i class="grain-dot"></i> Grains</span></div>
+      <div class="map-caption"><span>Drag to pan · Scroll or pinch to zoom</span><span><i class="door-bar"></i> Door · <img class="battery-icon" src="/level-images/Battery_64.png" alt=""> Batteries</span></div>
     </section>
     <footer>HAMSTER LAB · C# learning environment</footer>
   </main>

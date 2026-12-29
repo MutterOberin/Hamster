@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Hamster;
 using Hamster.Web;
+using Microsoft.Extensions.FileProviders;
 
 if (args.Contains("--worker"))
 {
@@ -14,6 +15,32 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton<LabSession>();
 var app = builder.Build();
+var sourceImages = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "assets", "images"));
+var roverDirectory = File.Exists(Path.Combine(sourceImages, "Rover_0 .png"))
+    ? sourceImages
+    : Path.Combine(AppContext.BaseDirectory, "RoverImages");
+var levelDirectory = File.Exists(Path.Combine(sourceImages, "Battery_64.png"))
+    ? sourceImages
+    : Path.Combine(AppContext.BaseDirectory, "LevelImages");
+var sourceMazeTiles = Path.Combine(sourceImages, "maze_tiles");
+var mazeDirectory = Directory.Exists(sourceMazeTiles)
+    ? sourceMazeTiles
+    : Path.Combine(AppContext.BaseDirectory, "MazeTiles");
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(roverDirectory),
+    RequestPath = "/rover-images"
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(levelDirectory),
+    RequestPath = "/level-images"
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(mazeDirectory),
+    RequestPath = "/maze-tiles"
+});
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
@@ -46,7 +73,7 @@ namespace Hamster.Web
     public sealed record SessionState(string LevelId, Level Level, Snapshot Snapshot, bool Running, string Status, string? Error);
     public sealed record WorkerRequest(Level Level, Snapshot Initial, string Source);
     public sealed record ViewState(string SessionId, long Version, string LevelId, Level? Level, Frame Frame,
-        List<GrainChange> Changes, List<int> Visited, bool Running, string Status, string? Error,
+        List<BatteryChange> Changes, List<int> Visited, bool Running, string Status, string? Error,
         string ConsoleOutput, bool ConsoleTruncated);
     public sealed record WorkerMessage(string Kind, Frame? Frame = null, string? Error = null, string? Text = null);
 

@@ -1,0 +1,17 @@
+Maze tiles | 1254 × 1254 px
+
+The built-in image generator produced a single modular doorway. The attached Subdued Sci-Fi Industrial Floor Tile.png supplied the base artwork. The project's FloorTile_1024_NS.png supplied the doorway design reference.
+
+Generation prompt
+
+Create one precise modular game texture for a top-down maze, a square tile. Image 1 is the base tile. Image 2 is ONLY the design reference for the open door frame, blue lamps and yellow striped threshold. Change only the central section of the TOP wall of image 1 to an OPEN DOORWAY. It is important that only the top edge has a passage. Keep the left, right and bottom walls intact with their original thin blue lights. Match Image 1 exactly in framing, black margins, scale, texture, proportions, contrast, muted grays and palette. Preserve its four floor plates, bolt heads, seams, scratches and ochre diagonal markings at upper left and lower RIGHT exactly as is. Strict orthographic overhead.
+At the top center, remove the central wall section including its single blue light. Have the wall terminate in two short beveled steel door jambs to the left and right of a clear passage, with inset luminous cyan strips, as seen at the top of image 2. A narrow, flush yellow and dark gray hazard-striped sill across the opening just before the interior floor plates. The clear opening is centered and about 34% of tile width. IMPORTANT: the walkable passage between these jambs has a flat textured graphite gray steel floor extending outward past the striped sill all the way to the very TOP EDGE of the image, no black void in the passage. No door leaf or bar blocking the exit. Preserve the black background outside the other walls and corners. No new elements, text, arrows, letters, labels, perspective, characters, border changes or other changes. Single tile full resolution.
+
+Assembly
+
+Each tile uses the original background and a common doorway rotated into the positions named in the filename. The steel passage reaches the tile boundary and lines up with its neighbor. North is up.
+
+N   E   S   W
+NE  NS  NW  ES  EW  SW
+NES NEW NSW ESW
+NESW

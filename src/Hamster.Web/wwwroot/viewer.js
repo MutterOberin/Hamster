@@ -16,9 +16,9 @@ function render(view) {
   const room = map.rooms.get(f.roomId);
   byId('roomStat').textContent = room?.name || 'Room ' + f.roomId;
   byId('roomStat').title = 'Room #' + f.roomId;
-  byId('grainStat').textContent = (room?.grains ?? 0).toLocaleString();
+  byId('batteryStat').textContent = (room?.batteries ?? 0).toLocaleString();
   byId('directionStat').textContent = f.direction;
-  byId('mouthStat').textContent = f.mouth + ' / 100';
+  byId('carriedBatteriesStat').textContent = f.carriedBatteries + ' / 100';
   byId('energyStat').textContent = f.energy + ' / 100';
   byId('energyFill').style.width = f.energy + '%';
   byId('energyFill').style.background = f.energy < 25 ? 'var(--amber)' : 'var(--blue)';

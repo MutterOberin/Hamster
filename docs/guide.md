@@ -8,11 +8,19 @@ Install the .NET 11 SDK specified in `global.json`, then run these commands from
 dotnet run --project src/Hamster.Web/Hamster.Web.csproj --urls http://localhost:5178
 ```
 
-Open [Hamster lab](http://localhost:5178). The home page introduces the workspace. The level viewer provides manual controls and program execution. The program editor saves source in browser storage, and the viewer runs the saved program. Reset restores the level's initial state. Stop interrupts a running program while preserving its latest position and grains.
+Open [Hamster lab](http://localhost:5178). The home page introduces the workspace. The level viewer provides manual controls and program execution. The program editor saves source in browser storage, and the viewer runs the saved program. Reset restores the level's initial state. Stop interrupts a running program while preserving its latest position and batteries.
+
+Each room uses a PNG from `assets/images/maze_tiles` matching its doors. The filename suffix lists north, east, south, and west in that order. Each tile fills one grid cell. The viewer uses a dark grid with blue door markers while a tile loads or if it cannot load. Battery sprites show available batteries. The viewer currently ignores level colors.
+
+The transparent areas of the room tiles reveal a world-aligned background grid. Each grid cell matches one room tile. The grid is hidden at very low zoom levels. Room artwork and battery markers are dimmed throughout the viewer. Unexplored rooms are darker until the rover visits them. Resetting or loading a level clears the visit history, with the starting room marked as explored.
+
+Battery sprites load on demand from the 64, 128, and 256 pixel wide PNGs. The viewer chooses a resolution using the room's displayed width and screen pixel density. At close zoom levels it shows the exact battery count beside the sprites.
+
+The viewer uses the eight transparent rover sprites in `assets/images/Rover_*.png`. Their angles are measured clockwise from north. A left turn displays the 45° sprite before reaching the next 90° direction. At very low zoom or while a sprite loads, the viewer uses a position marker.
 
 Drag the map to pan. Use the mouse wheel, pinch gesture, or zoom buttons to zoom. Fit shows the whole level, Locate centers on the robot, and Follow keeps the camera centered as it moves. With the map focused, use the arrow keys to pan, plus and minus to zoom, 0 to fit, and F to locate.
 
-The canvas indexes rooms by position and draws the visible area. The viewer downloads the full level when needed and receives compact updates for movement and changed grains during execution.
+The canvas indexes rooms by position and draws the visible area. The viewer downloads the full level when needed and receives compact updates for movement and changed batteries during execution.
 
 Run the core checks with
 
@@ -23,7 +31,7 @@ dotnet run --project tests/Hamster.Tests/Hamster.Tests.csproj
 The viewport and editor file checks use Node.js's built-in test runner.
 
 ```powershell
-node --test tests/map.test.cjs tests/program-files.test.mjs tests/editor-files-ui.test.mjs tests/console-output-ui.test.mjs
+node --test tests/map.test.cjs tests/rover.test.cjs tests/maze-tiles.test.cjs tests/room-visibility.test.cjs tests/batteries.test.cjs tests/program-files.test.mjs tests/editor-files-ui.test.mjs tests/console-output-ui.test.mjs
 ```
 
 The solution is `Hamster.sln`. To build all projects with a single MSBuild node, run
@@ -64,9 +72,9 @@ class Program
 }
 ```
 
-The interface exposes `StepForward`, `TurnLeft`, `TakeGrains`, `DepositGrains`, and `EatGrains`. Queries are `IsWall`, `IsRoomEmpty`, `IsMouthFull`, `IsMouthEmpty`, and `GetRoomName`. `GetRoomName()` returns the current room's name as a string.
+The interface exposes `StepForward`, `TurnLeft`, `TakeBatteries`, `DepositBatteries`, and `UseBatteries`. Queries are `IsWall`, `IsRoomEmpty`, `IsRoomExit`, `IsBatteryStorageFull`, `IsBatteryStorageEmpty`, and `GetRoomName`. `IsRoomExit()` returns true when the current room is marked as an exit. `GetRoomName()` returns the current room's name as a string.
 
-The initial simulation rules use 100 energy points. A successful step costs one point. Turning and grain actions are free. A blocked step or a step with no energy leaves the hamster in place. Taking grains fills the mouth up to 100. Depositing transfers the entire mouth contents. Eating consumes as many carried grains as needed to reach 100 energy, restoring five points per grain and capping the result at 100. These choices can be adjusted as the model evolves.
+The initial simulation rules use 100 energy points. A successful step costs one point. Turning and battery actions are free. A blocked step or a step with no energy leaves the hamster in place. Taking batteries fills storage up to 100 units. Depositing transfers all carried batteries to the room. Using batteries consumes as many as needed to reach 100 energy, restoring five points per battery and capping the result at 100. These choices can be adjusted as the model evolves.
 
 The lab has one shared session and is intended for local use with trusted learner programs. Programs execute with the permissions of the local application. The separate process enables stopping loops and reporting failures.
 
@@ -82,23 +90,27 @@ Place XML files in `src/Hamster.Web/Levels`. Each file appears in the level sele
     <description>A small example.</description>
   </header>
   <rooms>
-    <room id="1" name="Entrance" x="0" y="0" grains="6" color="#BFE3B4">
+    <room id="1" name="Entrance" x="0" y="0" batteries="6" color="#BFE3B4">
       <door direction="East" to="2" />
     </room>
-    <room id="2" name="East Hall" x="1" y="0" grains="0" color="#D5D5F4">
+    <room id="2" name="East Hall" x="1" y="0" batteries="0" exit="true" color="#D5D5F4">
       <door direction="West" to="1" />
     </room>
   </rooms>
 </level>
 ```
 
-Room IDs and coordinates must be unique. Coordinates increase eastward and southward. Each room has one to four doors, with directions `North`, `East`, `South`, or `West`. Doors must point to an adjacent room with a reciprocal door. The header's size must match the room count. Grains default to zero when omitted.
+Room IDs and coordinates must be unique. Coordinates increase eastward and southward. Each room has one to four doors, with directions `North`, `East`, `South`, or `West`. Doors must point to an adjacent room with a reciprocal door. The header's size must match the room count. Batteries default to zero when omitted.
+
+The optional room attribute `exit="true"` marks an exit. Rooms without the attribute are not exits. The viewer's learner API can check the current room with `IsRoomExit()`.
 
 The optional room `name` attribute supplies the value returned by `GetRoomName()`. Missing or blank names default to `Room <id>`.
 
-The optional `color` attribute accepts a hexadecimal `#RRGGBB` value and defaults to `#B8D5EA`. The viewer adjusts the lightness of visited rooms by 10 percentage points while keeping their hue and saturation. Pastel colors become darker. The starting room counts as visited. Resetting or loading a level clears the visit history.
+The optional `color` attribute accepts a hexadecimal `#RRGGBB` value and defaults to `#B8D5EA`. It is stored with the room but currently ignored by the viewer. Resetting or loading a level clears the visit history.
 
 The included `courtyard.xml` has 16 rooms in a 4 × 4 grid, with doors between every pair of orthogonal neighbors.
+
+The `maze-6x6.xml` test level has 36 rooms, two dead ends at the entrance and exit, and alternate routes through the maze.
 
 The `stress-128.xml` level contains 16,384 rooms in a fully connected 128 × 128 grid. Regenerate it with `node tools/generate-stress-level.mjs`.
 

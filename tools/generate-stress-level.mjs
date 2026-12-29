@@ -22,14 +22,15 @@ for (let y = 0; y < size; y++) {
   for (let x = 0; x < size; x++) {
     const id = y * size + x + 1;
     const color = palette[Math.floor(random() * palette.length)];
-    const grains = id === 1 ? 12 : random() < .08 ? 1 + Math.floor(random() * 20) : 0;
+    const batteries = id === 1 ? 12 : random() < .08 ? 1 + Math.floor(random() * 20) : 0;
     const doors = [];
     if (y > 0) doors.push(['North', id - size]);
     if (x < size - 1) doors.push(['East', id + 1]);
     if (y < size - 1) doors.push(['South', id + size]);
     if (x > 0) doors.push(['West', id - 1]);
     const connections = doors.map(([direction, to]) => '<door direction="' + direction + '" to="' + to + '" />').join('');
-    lines.push('    <room id="' + id + '" x="' + x + '" y="' + y + '" grains="' + grains + '" color="' + color + '">' + connections + '</room>');
+    const exit = id === size * size ? ' exit="true"' : '';
+    lines.push('    <room id="' + id + '"' + exit + ' x="' + x + '" y="' + y + '" batteries="' + batteries + '" color="' + color + '">' + connections + '</room>');
   }
 }
 lines.push('  </rooms>', '</level>', '');

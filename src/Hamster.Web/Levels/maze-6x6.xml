@@ -1,0 +1,164 @@
+<level>
+  <header name="Circuit Maze" size="36" startRoom="1" startDirection="East">
+    <description>A 6 × 6 maze with branching corridors, alternate routes and two dead ends.</description>
+  </header>
+  <rooms>
+    <room id="1" name="Entrance" x="0" y="0" batteries="8">
+      <door direction="East" to="2" />
+    </room>
+    <room id="2" x="1" y="0" batteries="0">
+      <door direction="East" to="3" />
+      <door direction="South" to="8" />
+      <door direction="West" to="1" />
+    </room>
+    <room id="3" x="2" y="0" batteries="0">
+      <door direction="East" to="4" />
+      <door direction="West" to="2" />
+    </room>
+    <room id="4" x="3" y="0" batteries="0">
+      <door direction="South" to="10" />
+      <door direction="West" to="3" />
+    </room>
+    <room id="5" x="4" y="0" batteries="4">
+      <door direction="East" to="6" />
+      <door direction="South" to="11" />
+    </room>
+    <room id="6" x="5" y="0" batteries="0">
+      <door direction="South" to="12" />
+      <door direction="West" to="5" />
+    </room>
+    <room id="7" x="0" y="1" batteries="0">
+      <door direction="East" to="8" />
+      <door direction="South" to="13" />
+    </room>
+    <room id="8" x="1" y="1" batteries="0">
+      <door direction="North" to="2" />
+      <door direction="West" to="7" />
+    </room>
+    <room id="9" x="2" y="1" batteries="6">
+      <door direction="East" to="10" />
+      <door direction="South" to="15" />
+    </room>
+    <room id="10" x="3" y="1" batteries="0">
+      <door direction="North" to="4" />
+      <door direction="East" to="11" />
+      <door direction="West" to="9" />
+    </room>
+    <room id="11" x="4" y="1" batteries="0">
+      <door direction="North" to="5" />
+      <door direction="East" to="12" />
+      <door direction="South" to="17" />
+      <door direction="West" to="10" />
+    </room>
+    <room id="12" x="5" y="1" batteries="0">
+      <door direction="North" to="6" />
+      <door direction="West" to="11" />
+    </room>
+    <room id="13" x="0" y="2" batteries="0">
+      <door direction="North" to="7" />
+      <door direction="East" to="14" />
+      <door direction="South" to="19" />
+    </room>
+    <room id="14" x="1" y="2" batteries="12">
+      <door direction="East" to="15" />
+      <door direction="West" to="13" />
+    </room>
+    <room id="15" x="2" y="2" batteries="0">
+      <door direction="North" to="9" />
+      <door direction="South" to="21" />
+      <door direction="West" to="14" />
+    </room>
+    <room id="16" x="3" y="2" batteries="0">
+      <door direction="East" to="17" />
+      <door direction="South" to="22" />
+    </room>
+    <room id="17" x="4" y="2" batteries="0">
+      <door direction="North" to="11" />
+      <door direction="East" to="18" />
+      <door direction="West" to="16" />
+    </room>
+    <room id="18" x="5" y="2" batteries="0">
+      <door direction="South" to="24" />
+      <door direction="West" to="17" />
+    </room>
+    <room id="19" x="0" y="3" batteries="0">
+      <door direction="North" to="13" />
+      <door direction="South" to="25" />
+    </room>
+    <room id="20" x="1" y="3" batteries="3">
+      <door direction="East" to="21" />
+      <door direction="South" to="26" />
+    </room>
+    <room id="21" x="2" y="3" batteries="0">
+      <door direction="North" to="15" />
+      <door direction="East" to="22" />
+      <door direction="West" to="20" />
+    </room>
+    <room id="22" x="3" y="3" batteries="0">
+      <door direction="North" to="16" />
+      <door direction="East" to="23" />
+      <door direction="West" to="21" />
+    </room>
+    <room id="23" x="4" y="3" batteries="0">
+      <door direction="South" to="29" />
+      <door direction="West" to="22" />
+    </room>
+    <room id="24" x="5" y="3" batteries="8">
+      <door direction="North" to="18" />
+      <door direction="South" to="30" />
+    </room>
+    <room id="25" x="0" y="4" batteries="0">
+      <door direction="North" to="19" />
+      <door direction="East" to="26" />
+      <door direction="South" to="31" />
+    </room>
+    <room id="26" x="1" y="4" batteries="0">
+      <door direction="North" to="20" />
+      <door direction="East" to="27" />
+      <door direction="West" to="25" />
+    </room>
+    <room id="27" x="2" y="4" batteries="0">
+      <door direction="South" to="33" />
+      <door direction="West" to="26" />
+    </room>
+    <room id="28" x="3" y="4" batteries="0">
+      <door direction="East" to="29" />
+      <door direction="South" to="34" />
+    </room>
+    <room id="29" x="4" y="4" batteries="5">
+      <door direction="North" to="23" />
+      <door direction="East" to="30" />
+      <door direction="West" to="28" />
+    </room>
+    <room id="30" x="5" y="4" batteries="0">
+      <door direction="North" to="24" />
+      <door direction="West" to="29" />
+    </room>
+    <room id="31" x="0" y="5" batteries="0">
+      <door direction="North" to="25" />
+      <door direction="East" to="32" />
+    </room>
+    <room id="32" x="1" y="5" batteries="0">
+      <door direction="East" to="33" />
+      <door direction="West" to="31" />
+    </room>
+    <room id="33" x="2" y="5" batteries="10">
+      <door direction="North" to="27" />
+      <door direction="East" to="34" />
+      <door direction="West" to="32" />
+    </room>
+    <room id="34" x="3" y="5" batteries="0">
+      <door direction="North" to="28" />
+      <door direction="East" to="35" />
+      <door direction="West" to="33" />
+    </room>
+    <room id="35" x="4" y="5" batteries="0">
+      <door direction="East" to="36" />
+      <door direction="West" to="34" />
+    </room>
+    <room id="36" name="Exit" exit="true" x="5" y="5" batteries="4">
+      <door direction="West" to="35" />
+    </room>
+  </rooms>
+</level>
+

@@ -29,7 +29,7 @@ test('viewer renders console text safely and follows output at the bottom', () =
     .replace(/initializeViewer\(\);\s*$/, 'this.render = render;');
   vm.runInNewContext(code, sandbox);
   const view = {
-    version: 1, frame: { roomId: 1, direction: 'East', mouth: 0, energy: 100, action: 'Ready' },
+    version: 1, frame: { roomId: 1, direction: 'East', carriedBatteries: 0, energy: 100, action: 'Ready' },
     changes: [], visited: [], running: false, status: 'Ready', consoleOutput: ''
   };
   sandbox.render(view);

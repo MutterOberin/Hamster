@@ -16,19 +16,19 @@ public interface IHamster
     void TurnLeft();
 
     /// <summary>
-    /// Takes the grains from the current room and puts them into the hamster's mouth.
+    /// Takes batteries from the current room into the battery storage.
     /// </summary>
-    void TakeGrains();
+    void TakeBatteries();
 
     /// <summary>
-    /// Deposits the grains from the hamster's mouth into the current room.
+    /// Deposits all carried batteries into the current room.
     /// </summary>
-    void DepositGrains();
+    void DepositBatteries();
 
     /// <summary>
-    /// Eats a grain from the hamster's mouth to restore its energy
+    /// Uses carried batteries to restore energy.
     /// </summary>
-    void EatGrains();
+    void UseBatteries();
 
     /// <summary>
     /// Returns true if there is a wall directly in front of the hamster
@@ -36,19 +36,24 @@ public interface IHamster
     bool IsWall();
 
     /// <summary>
-    /// Returns true if there are exactly 0 grains in the current room
+    /// Returns true if there are exactly 0 batteries in the current room
     /// </summary>
     bool IsRoomEmpty();
 
     /// <summary>
-    /// Returns true if there are 100 grains in the hamsters mouth
+    /// Returns true if the current room is marked as an exit in the level.
     /// </summary>
-    bool IsMouthFull();
+    bool IsRoomExit();
 
     /// <summary>
-    /// Returns true if there are 0 grains in the hamsters mouth
+    /// Returns true if the battery storage contains 100 batteries.
     /// </summary>
-    bool IsMouthEmpty();
+    bool IsBatteryStorageFull();
+
+    /// <summary>
+    /// Returns true if the battery storage is empty.
+    /// </summary>
+    bool IsBatteryStorageEmpty();
 
     /// <summary>
     /// Returns the name of the current room
@@ -65,11 +70,13 @@ public static class HamsterWorld
 }
 
 public enum Direction { North, East, South, West }
-public sealed record Room(int Id, int X, int Y, int Grains, Dictionary<Direction, int> Doors, string Color = "#B8D5EA")
+public sealed record Room(int Id, int X, int Y, int Batteries, Dictionary<Direction, int> Doors, string Color = "#B8D5EA")
 {
     public string Name { get; init; } = $"Room {Id}";
+    public bool IsExit { get; init; }
 }
 public sealed record Level(string Name, string Description, int StartRoom, Direction StartDirection, List<Room> Rooms);
-public sealed record Snapshot(int RoomId, Direction Direction, int Mouth, int Energy, List<Room> Rooms, string Action, List<int>? Visited = null);
-public sealed record GrainChange(int RoomId, int Grains);
-public sealed record Frame(int RoomId, Direction Direction, int Mouth, int Energy, string Action, GrainChange? Change = null, int? VisitedRoomId = null);
+public sealed record Snapshot(int RoomId, Direction Direction, int CarriedBatteries, int Energy, List<Room> Rooms, string Action, List<int>? Visited = null);
+public sealed record BatteryChange(int RoomId, int Batteries);
+public sealed record Frame(int RoomId, Direction Direction, int CarriedBatteries, int Energy, string Action,
+    BatteryChange? Change = null, int? VisitedRoomId = null, int? Rotation = null);
