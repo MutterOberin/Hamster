@@ -22,10 +22,19 @@ public static class LevelLoader
                 throw new FormatException($"Invalid room color {color}. Use #RRGGBB.");
             return color.ToUpperInvariant();
         }
-        var rooms = (root.Element("rooms") ?? throw new FormatException("Missing rooms."))
-            .Elements("room").Select(e => new Room(Number(e, "id"), Number(e, "x"), Number(e, "y"),
+        Room ParseRoom(XElement e)
+        {
+            int id = Number(e, "id");
+            string? name = (string?)e.Attribute("name");
+            return new Room(id, Number(e, "x"), Number(e, "y"),
                 e.Attribute("grains") is null ? 0 : Number(e, "grains"),
-                e.Elements("door").ToDictionary(d => Dir(Required(d, "direction")), d => Number(d, "to")), Color(e))).ToList();
+                e.Elements("door").ToDictionary(d => Dir(Required(d, "direction")), d => Number(d, "to")), Color(e))
+            {
+                Name = string.IsNullOrWhiteSpace(name) ? $"Room {id}" : name.Trim()
+            };
+        }
+        var rooms = (root.Element("rooms") ?? throw new FormatException("Missing rooms."))
+            .Elements("room").Select(ParseRoom).ToList();
         if (rooms.Count != Number(header, "size") || rooms.Count == 0) throw new FormatException("Header size must match the room count.");
         var byId = rooms.ToDictionary(r => r.Id);
         if (rooms.Select(r => (r.X, r.Y)).Distinct().Count() != rooms.Count) throw new FormatException("Room coordinates must be unique.");

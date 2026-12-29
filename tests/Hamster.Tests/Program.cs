@@ -7,6 +7,7 @@ static void Check(bool condition, string message)
 
 var level = LevelLoader.Load(Path.Combine(AppContext.BaseDirectory, "courtyard.xml"));
 Check(level.Rooms.Count == 16, "Expected 16 rooms.");
+Check(level.Rooms[0].Name == "Room 1", "Unnamed XML rooms receive a default name.");
 Check(level.Rooms.Select(r => r.Color).Distinct().Count() == 16, "Example rooms have individual colors.");
 foreach (var room in level.Rooms)
 {
@@ -15,15 +16,18 @@ foreach (var room in level.Rooms)
     Check(room.Doors.Count == expected, $"Unexpected door count in room {room.Id}.");
 }
 var simulation = new Simulation(level);
+Check(simulation.GetRoomName() == "Room 1", "Initial room name.");
 Check(!simulation.IsWall() && simulation.IsMouthEmpty(), "Initial state.");
 simulation.TakeGrains();
 Check(simulation.GetSnapshot().Mouth == 6 && simulation.IsRoomEmpty(), "Taking grains.");
 simulation.StepForward();
 Check(simulation.GetSnapshot().RoomId == 2 && simulation.GetSnapshot().Energy == 99, "Moving east.");
+Check(simulation.GetRoomName() == "Room 2", "Room name follows movement.");
 simulation.TurnLeft();
 Check(simulation.GetSnapshot().Direction == Direction.North && simulation.IsWall(), "Left turn.");
 simulation.StepForward();
 Check(simulation.GetSnapshot().RoomId == 2 && simulation.GetSnapshot().Energy == 99, "Wall blocks movement.");
+Check(simulation.GetRoomName() == "Room 2", "Blocked movement preserves the room name.");
 simulation.EatGrains();
 Check(simulation.GetSnapshot().Mouth == 5 && simulation.GetSnapshot().Energy == 100, "Eating restores energy up to 100.");
 simulation.DepositGrains();
@@ -48,6 +52,28 @@ try
     bool rejected = false;
     try { LevelLoader.Load(invalidPath); } catch (FormatException) { rejected = true; }
     Check(rejected, "Nonreciprocal doors must be rejected.");
+
+    File.WriteAllText(invalidPath, """
+        <level><header name="Named" size="3" startRoom="1" startDirection="East" />
+        <rooms>
+          <room id="1" name="  Entrance  " x="0" y="0" grains="2"><door direction="East" to="2" /></room>
+          <room id="2" name="East Hall" x="1" y="0"><door direction="West" to="1" /><door direction="East" to="3" /></room>
+          <room id="3" x="2" y="0"><door direction="West" to="2" /></room>
+        </rooms></level>
+        """);
+    var namedLevel = LevelLoader.Load(invalidPath);
+    var namedSimulation = new Simulation(namedLevel);
+    IHamster namedHamster = namedSimulation;
+    Check(namedHamster.GetRoomName() == "Entrance", "Explicit room names are trimmed.");
+    namedHamster.TakeGrains();
+    Check(namedHamster.GetRoomName() == "Entrance", "Grain changes preserve room names.");
+    namedHamster.StepForward();
+    Check(namedHamster.GetRoomName() == "East Hall", "Named room after moving.");
+    var serialized = System.Text.Json.JsonSerializer.Serialize(namedSimulation.GetSnapshot());
+    var restored = System.Text.Json.JsonSerializer.Deserialize<Snapshot>(serialized)!;
+    Check(new Simulation(namedLevel, initial: restored).GetRoomName() == "East Hall", "Names survive snapshot serialization.");
+    namedHamster.StepForward();
+    Check(namedHamster.GetRoomName() == "Room 3", "Unnamed room fallback after moving.");
 }
 finally { File.Delete(invalidPath); }
 Console.WriteLine("All Hamster core checks passed.");

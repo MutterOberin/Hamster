@@ -20,10 +20,10 @@ Run the core checks with
 dotnet run --project tests/Hamster.Tests/Hamster.Tests.csproj
 ```
 
-The viewport checks use Node.js's built-in test runner.
+The viewport and editor file checks use Node.js's built-in test runner.
 
 ```powershell
-node --test tests/map.test.cjs
+node --test tests/map.test.cjs tests/program-files.test.mjs tests/editor-files-ui.test.mjs tests/console-output-ui.test.mjs
 ```
 
 The solution is `Hamster.sln`. To build all projects with a single MSBuild node, run
@@ -31,6 +31,20 @@ The solution is `Hamster.sln`. To build all projects with a single MSBuild node,
 ```powershell
 dotnet build Hamster.sln -m:1
 ```
+
+After a Debug build, run the console integration check with
+
+```powershell
+node --test tests/console-output.test.mjs
+```
+
+Set `HAMSTER_WEB_DLL` to the built web DLL if using a custom build output directory.
+
+## Editor files
+
+Open a `.cs` file in the program editor to link it to the editor. **Save** writes changes to the linked file, and **Refresh from disk** reads that same file again. **Save as** chooses a different file. The editor asks before replacing unsaved edits or overwriting a file changed on disk. Browser drafts are still saved automatically for use in the viewer.
+
+Linked files require a browser with the File System Access API, such as a current Chromium-based browser, on localhost or HTTPS. Other browsers can import a `.cs` file and download the edited source. They cannot refresh or overwrite the original file. A restored file link may ask for permission again.
 
 ## Learner programs
 
@@ -50,11 +64,13 @@ class Program
 }
 ```
 
-The interface exposes `StepForward`, `TurnLeft`, `TakeGrains`, `DepositGrains`, and `EatGrains`. Queries are `IsWall`, `IsRoomEmpty`, `IsMouthFull`, and `IsMouthEmpty`.
+The interface exposes `StepForward`, `TurnLeft`, `TakeGrains`, `DepositGrains`, and `EatGrains`. Queries are `IsWall`, `IsRoomEmpty`, `IsMouthFull`, `IsMouthEmpty`, and `GetRoomName`. `GetRoomName()` returns the current room's name as a string.
 
 The initial simulation rules use 100 energy points. A successful step costs one point. Turning and grain actions are free. A blocked step or a step with no energy leaves the hamster in place. Taking grains fills the mouth up to 100. Depositing transfers the entire mouth contents. Eating consumes as many carried grains as needed to reach 100 energy, restoring five points per grain and capping the result at 100. These choices can be adjusted as the model evolves.
 
 The lab has one shared session and is intended for local use with trusted learner programs. Programs execute with the permissions of the local application. The separate process enables stopping loops and reporting failures.
+
+The level viewer displays `Console.Write`, `Console.WriteLine`, and standard error output in its **Console output** panel while a program runs. Output remains visible after the program stops or finishes. Starting another run or resetting the level clears it. The panel retains the most recent 32,768 characters.
 
 ## XML levels
 
@@ -66,10 +82,10 @@ Place XML files in `src/Hamster.Web/Levels`. Each file appears in the level sele
     <description>A small example.</description>
   </header>
   <rooms>
-    <room id="1" x="0" y="0" grains="6" color="#BFE3B4">
+    <room id="1" name="Entrance" x="0" y="0" grains="6" color="#BFE3B4">
       <door direction="East" to="2" />
     </room>
-    <room id="2" x="1" y="0" grains="0" color="#D5D5F4">
+    <room id="2" name="East Hall" x="1" y="0" grains="0" color="#D5D5F4">
       <door direction="West" to="1" />
     </room>
   </rooms>
@@ -77,6 +93,8 @@ Place XML files in `src/Hamster.Web/Levels`. Each file appears in the level sele
 ```
 
 Room IDs and coordinates must be unique. Coordinates increase eastward and southward. Each room has one to four doors, with directions `North`, `East`, `South`, or `West`. Doors must point to an adjacent room with a reciprocal door. The header's size must match the room count. Grains default to zero when omitted.
+
+The optional room `name` attribute supplies the value returned by `GetRoomName()`. Missing or blank names default to `Room <id>`.
 
 The optional `color` attribute accepts a hexadecimal `#RRGGBB` value and defaults to `#B8D5EA`. The viewer adjusts the lightness of visited rooms by 10 percentage points while keeping their hue and saturation. Pastel colors become darker. The starting room counts as visited. Resetting or loading a level clears the visit history.
 

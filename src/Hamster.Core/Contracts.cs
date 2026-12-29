@@ -49,6 +49,11 @@ public interface IHamster
     /// Returns true if there are 0 grains in the hamsters mouth
     /// </summary>
     bool IsMouthEmpty();
+
+    /// <summary>
+    /// Returns the name of the current room
+    /// </summary>
+    string GetRoomName();
 }
 
 /// <summary>Provides the hamster for the currently running program.</summary>
@@ -60,7 +65,10 @@ public static class HamsterWorld
 }
 
 public enum Direction { North, East, South, West }
-public sealed record Room(int Id, int X, int Y, int Grains, Dictionary<Direction, int> Doors, string Color = "#B8D5EA");
+public sealed record Room(int Id, int X, int Y, int Grains, Dictionary<Direction, int> Doors, string Color = "#B8D5EA")
+{
+    public string Name { get; init; } = $"Room {Id}";
+}
 public sealed record Level(string Name, string Description, int StartRoom, Direction StartDirection, List<Room> Rooms);
 public sealed record Snapshot(int RoomId, Direction Direction, int Mouth, int Energy, List<Room> Rooms, string Action, List<int>? Visited = null);
 public sealed record GrainChange(int RoomId, int Grains);

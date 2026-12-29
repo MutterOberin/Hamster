@@ -55,4 +55,5 @@ public sealed class Simulation : IHamster
     public bool IsRoomEmpty() => rooms[roomId].Grains == 0;
     public bool IsMouthFull() => mouth == 100;
     public bool IsMouthEmpty() => mouth == 0;
+    public string GetRoomName() => rooms[roomId].Name;
 }

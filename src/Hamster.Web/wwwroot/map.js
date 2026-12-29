@@ -242,7 +242,7 @@ class LevelMap {
     const ctx = this.ctx, c = this.camera, d = this.dpr || 1;
     if (!this.width || !this.height) return;
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    ctx.fillStyle = '#141d28';
+    ctx.fillStyle = '#191e26';
     ctx.fillRect(0, 0, this.width, this.height);
     const tl = this.world(0, 0), br = this.world(this.width, this.height);
     const buckets = this.visibleBuckets(tl.x, tl.y, br.x, br.y);
@@ -253,10 +253,10 @@ class LevelMap {
       for (const [color, path] of this.tilePaths(bucket)) { ctx.fillStyle = color; ctx.fill(path); }
     const robot = this.frame && this.rooms.get(this.frame.roomId);
     ctx.lineWidth = Math.min(.09, 2 / c.scale);
-    ctx.strokeStyle = '#465568';
+    ctx.strokeStyle = '#414b59';
     for (const p of paths) ctx.stroke(p.walls);
     ctx.lineWidth = Math.min(.035, 1 / c.scale);
-    ctx.strokeStyle = '#718399';
+    ctx.strokeStyle = '#667281';
     for (const p of paths) ctx.stroke(p.doors);
     if (c.scale >= 22) {
       const rooms = this.visibleRooms(tl.x, tl.y, br.x, br.y);
@@ -287,7 +287,7 @@ class LevelMap {
     const ctx = this.ctx, scale = this.camera.scale;
     if (scale < 22) {
       ctx.beginPath(); ctx.arc(room.x + .5, room.y + .5, 4 / scale, 0, Math.PI * 2);
-      ctx.fillStyle = '#78c6ff'; ctx.fill(); return;
+      ctx.fillStyle = '#55aaff'; ctx.fill(); return;
     }
     const angle = { East: 0, South: Math.PI / 2, West: Math.PI, North: -Math.PI / 2 }[this.frame.direction];
     ctx.save(); ctx.translate(room.x + .5, room.y + .47); ctx.rotate(angle); ctx.scale(.01, .01);

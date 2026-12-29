@@ -13,16 +13,28 @@ function render(view) {
   }
   map.update(view.frame, view.changes, view.visited);
   const f = view.frame;
-  byId('roomStat').textContent = '#' + f.roomId;
-  byId('grainStat').textContent = (map.rooms.get(f.roomId)?.grains ?? 0).toLocaleString();
+  const room = map.rooms.get(f.roomId);
+  byId('roomStat').textContent = room?.name || 'Room ' + f.roomId;
+  byId('roomStat').title = 'Room #' + f.roomId;
+  byId('grainStat').textContent = (room?.grains ?? 0).toLocaleString();
   byId('directionStat').textContent = f.direction;
   byId('mouthStat').textContent = f.mouth + ' / 100';
   byId('energyStat').textContent = f.energy + ' / 100';
   byId('energyFill').style.width = f.energy + '%';
-  byId('energyFill').style.background = f.energy < 25 ? '#f0b74d' : '#62b5f6';
+  byId('energyFill').style.background = f.energy < 25 ? 'var(--amber)' : 'var(--blue)';
   byId('statusBadge').textContent = view.status;
   byId('statusBadge').classList.toggle('error', view.status === 'Error');
   byId('outputText').textContent = view.error || (view.running ? f.action + ' · Program running.' : f.action + ' · ' + view.status + '.');
+  const consoleOutput = byId('consoleOutput');
+  const output = view.consoleOutput || '';
+  const display = output || 'No output yet.';
+  if (consoleOutput.textContent !== display) {
+    const atBottom = consoleOutput.scrollHeight - consoleOutput.scrollTop - consoleOutput.clientHeight < 24;
+    consoleOutput.textContent = display;
+    if (atBottom) consoleOutput.scrollTop = consoleOutput.scrollHeight;
+  }
+  consoleOutput.classList.toggle('empty-console', !output);
+  byId('consoleTruncated').hidden = !view.consoleTruncated;
   byId('run').disabled = view.running;
   byId('stop').disabled = !view.running;
   document.querySelectorAll('[data-action]').forEach(b => b.disabled = view.running);

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using Hamster;
 
@@ -14,6 +15,9 @@ public sealed class LabSession
     private int generation;
     private string status = "Ready";
     private string? error;
+    private const int ConsoleLimit = 32768;
+    private readonly StringBuilder consoleOutput = new();
+    private bool consoleTruncated;
     private long version = 1, fullVersion = 1;
     private readonly string sessionId = Guid.NewGuid().ToString("N");
     private readonly Dictionary<int, int> roomIndexes = new();
@@ -51,7 +55,7 @@ public sealed class LabSession
                 .Where(pair => pair.Value > since!.Value).Select(pair => pair.Key).ToList();
             return new ViewState(sessionId, version, levelId, level,
                 new Frame(snapshot.RoomId, snapshot.Direction, snapshot.Mouth, snapshot.Energy, snapshot.Action),
-                changes, visited, process is not null, status, error);
+                changes, visited, process is not null, status, error, consoleOutput.ToString(), consoleTruncated);
         }
     }
     private void ApplyFrame(Frame frame)
@@ -87,7 +91,25 @@ public sealed class LabSession
         visitedAt.Clear();
         visitedAt[snapshot.RoomId] = version;
         status = "Ready"; error = null;
+        ClearConsole();
         return Current();
+    }
+    private void ClearConsole()
+    {
+        consoleOutput.Clear();
+        consoleTruncated = false;
+    }
+    private void AppendConsole(string text)
+    {
+        consoleOutput.Append(text);
+        if (consoleOutput.Length > ConsoleLimit)
+        {
+            int remove = consoleOutput.Length - ConsoleLimit;
+            if (char.IsLowSurrogate(consoleOutput[remove])) remove++;
+            consoleOutput.Remove(0, remove);
+            consoleTruncated = true;
+        }
+        version++;
     }
     public SessionState Reset() { lock (gate) { StopLocked(); return ResetLocked(); } }
     public SessionState Action(string action)
@@ -128,6 +150,7 @@ public sealed class LabSession
             process = child;
             int run = ++generation;
             status = "Running"; error = null;
+            ClearConsole();
             version++;
             var request = new WorkerRequest(Levels[levelId], CurrentSnapshot(), source);
             _ = ReadWorker(child, run, request);
@@ -153,6 +176,7 @@ public sealed class LabSession
                 {
                     if (run != generation) return;
                     if (message.Kind == "frame" && message.Frame is not null) ApplyFrame(message.Frame);
+                    if (message.Kind == "output" && message.Text is not null) AppendConsole(message.Text);
                     if (message.Kind == "done") { status = "Finished"; terminal = true; version++; }
                     if (message.Kind == "error") { status = "Error"; error = message.Error; terminal = true; version++; }
                 }

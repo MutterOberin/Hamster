@@ -46,8 +46,9 @@ namespace Hamster.Web
     public sealed record SessionState(string LevelId, Level Level, Snapshot Snapshot, bool Running, string Status, string? Error);
     public sealed record WorkerRequest(Level Level, Snapshot Initial, string Source);
     public sealed record ViewState(string SessionId, long Version, string LevelId, Level? Level, Frame Frame,
-        List<GrainChange> Changes, List<int> Visited, bool Running, string Status, string? Error);
-    public sealed record WorkerMessage(string Kind, Frame? Frame = null, string? Error = null);
+        List<GrainChange> Changes, List<int> Visited, bool Running, string Status, string? Error,
+        string ConsoleOutput, bool ConsoleTruncated);
+    public sealed record WorkerMessage(string Kind, Frame? Frame = null, string? Error = null, string? Text = null);
 
     public static class Wire
     {

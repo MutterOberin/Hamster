@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using Hamster;
 using Microsoft.CodeAnalysis;
@@ -11,12 +12,19 @@ public static class ProgramWorker
     public static void Run()
     {
         var channel = Console.Out;
-        Console.SetOut(TextWriter.Null);
+        var channelLock = new object();
         void Send(WorkerMessage message)
         {
-            channel.WriteLine(JsonSerializer.Serialize(message, Wire.Json));
-            channel.Flush();
+            lock (channelLock)
+            {
+                channel.WriteLine(JsonSerializer.Serialize(message, Wire.Json));
+                channel.Flush();
+            }
         }
+        // Keep the worker's stdout reserved for messages sent to the web server.
+        var programConsole = new ProgramConsoleWriter(text => Send(new WorkerMessage("output", Text: text)));
+        Console.SetOut(programConsole);
+        Console.SetError(programConsole);
         try
         {
             var request = JsonSerializer.Deserialize<WorkerRequest>(Console.ReadLine() ?? "", Wire.Json)
@@ -51,6 +59,30 @@ public static class ProgramWorker
         catch (Exception ex)
         {
             Send(new WorkerMessage("error", Error: (ex is TargetInvocationException ? ex.InnerException ?? ex : ex).Message));
+        }
+    }
+
+    private sealed class ProgramConsoleWriter(Action<string> send) : TextWriter
+    {
+        public override Encoding Encoding => Encoding.UTF8;
+
+        public override void Write(char value) => send(value.ToString());
+        public override void Write(char[] buffer, int index, int count) => Write(new string(buffer, index, count));
+        public override void WriteLine() => Write(NewLine);
+        public override void WriteLine(string? value) => Write((value ?? "") + NewLine);
+
+        public override void Write(string? value)
+        {
+            if (string.IsNullOrEmpty(value)) return;
+            const int chunkSize = 4096;
+            for (int offset = 0; offset < value.Length;)
+            {
+                int count = Math.Min(chunkSize, value.Length - offset);
+                if (offset + count < value.Length && char.IsHighSurrogate(value[offset + count - 1])
+                    && char.IsLowSurrogate(value[offset + count])) count--;
+                send(value.Substring(offset, count));
+                offset += count;
+            }
         }
     }
 }
