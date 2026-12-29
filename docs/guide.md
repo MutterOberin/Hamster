@@ -2,7 +2,7 @@
 
 ## Run locally
 
-Install the .NET 7 SDK specified in `global.json`, then run these commands from the repository root.
+Install the .NET 11 SDK specified in `global.json`, then run these commands from the repository root.
 
 ```powershell
 dotnet run --project src/Hamster.Web/Hamster.Web.csproj --urls http://localhost:5178
