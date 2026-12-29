@@ -1,4 +1,4 @@
-using Hamster.Learning;
+using Hamster;
 
 class Program
 {

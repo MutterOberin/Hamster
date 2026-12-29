@@ -1,4 +1,4 @@
-using Hamster.Learning;
+using Hamster;
 
 static void Check(bool condition, string message)
 {

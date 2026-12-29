@@ -2,7 +2,7 @@
 
 ## Run locally
 
-Install the .NET 7 SDK specified in `global.json`, then run these commands from the repository root.
+Install the .NET 11 SDK specified in `global.json`, then run these commands from the repository root.
 
 ```powershell
 dotnet run --project src/Hamster.Web/Hamster.Web.csproj --urls http://localhost:5178
@@ -27,7 +27,7 @@ dotnet build Hamster.sln -m:1
 Programs are ordinary C# console programs with a `Main` entry point. Reference `Hamster.Core` when developing a program in a separate C# project. The editor compiles source with Roslyn and runs the resulting assembly in a separate local process. The SDK's Roslyn assemblies are used at build time and copied with the web application.
 
 ```csharp
-using Hamster.Learning;
+using Hamster;
 
 class Program
 {

@@ -1,6 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
-using Hamster.Learning;
+using Hamster;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
